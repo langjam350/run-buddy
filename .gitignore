@@ -1,17 +1,3 @@
-# Node / this project
-node_modules/
-dist/
-coverage/
-.env
-.env.local
-.envrc
-*.log
-.DS_Store
-.spotify-tokens.json
-data/tracks.json
-logs/
-*.tgz
-
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -56,13 +42,21 @@ coverage.xml
 .pytest_cache/
 cover/
 
-# Virtual environments
+# Environments
+.env
+.env.local
+.envrc
 .venv
 env/
 venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Run Buddy local state
+.run-buddy/
+*.sqlite3
+.spotify-tokens.json
 
 # IDE / tooling
 .idea/
@@ -71,7 +65,11 @@ venv.bak/
 .mypy_cache/
 .dmypy.json
 dmypy.json
-.pytest_cache/
 
 # Jupyter
 .ipynb_checkpoints
+
+# OS
+.DS_Store
+*.log
+logs/

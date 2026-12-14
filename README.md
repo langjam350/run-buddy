@@ -1,70 +1,83 @@
 # run-buddy
 
-Exploration / spike repo for **James Lang** (Las Vegas; GitHub [`langjam350`](https://github.com/langjam350)).
+Plan a cadence-matched Spotify playlist for a run, optionally steer it from Garmin LiveTrack while you run, then learn from the post-run FIT file.
 
-**Idea:** plan a BPM-matched Spotify playlist for a target cadence (steady or oscillation), run with it, then after Garmin Connect sync analyze HR/cadence vs the plan and tune the next playlist.
-
-This is **not** a product. No hosted web app. No Connect IQ / companion app. Credentials stay local.
-
-## Locked decisions
-
-1. **BPM from a curated in-repo library** (`data/tracks.json`). Spotify only builds/plays playlists — not audio-features (restricted for new apps since Nov 2024).
-2. **Plan before / learn after.** Delayed Garmin data is fine. Preferred ingest: **Garmin Connect Personal API → FIT → parse**.
-3. **Oscillation test mode** remains: square-wave cadence segments timed into the playlist; post-run analysis estimates HR lag, settling, and steady-state HR per cadence.
-
-## Architecture (short)
-
-```
-library → playlist planner → Spotify playlist
-                ↓
-         (run + watch records)
-                ↓
-    Personal API FIT → align to plan → analyze → next plan
-```
-
-Optional later: unofficial **LiveTrack** polling (~1 min lag) to nudge Spotify mid-run.
-
-Details and citations: [`docs/exploration-plan.md`](docs/exploration-plan.md).
-
-## Layout
-
-| Path | Purpose |
-| --- | --- |
-| [`docs/exploration-plan.md`](docs/exploration-plan.md) | Research, architecture, spikes |
-| [`data/`](data/) | Library schema + example tracks |
-| [`src/library/`](src/library/) | Load + select by target BPM |
-| [`src/control/`](src/control/) | Cadence targets / BPM mapping helpers |
-| [`src/plan/`](src/plan/) | Pre-run playlist / schedule builder |
-| [`src/oscillation/`](src/oscillation/) | Square-wave protocol + analysis |
-| [`src/garmin/`](src/garmin/) | Normalized activity samples + FIT JSON ingest + plan alignment |
-| [`src/spotify/`](src/spotify/) | OAuth + playback/playlist helpers |
-| [`fixtures/`](fixtures/) | Synthetic activity samples |
-| [`spikes/`](spikes/) | Runnable demos |
-| [`tests/`](tests/) | Unit tests |
-
-## Quick start
+## Setup (once)
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e '.[dev]'
 cp .env.example .env
-cp data/tracks.example.json data/tracks.json
-npm install
-npm test
-npm run spike:library
-npm run spike:oscillation
-npm run spike:plan
-npm run spike:fit-align
-# npm run spike:spotify   # needs Spotify app credentials
 ```
 
-## Spike status
+Fill `.env`:
 
-| Spike | Status |
+| Key | Where to get it |
 | --- | --- |
-| A Library selector | Done |
-| B Oscillation sim/analysis | Done |
-| C Playlist planner | Done (offline) |
-| D FIT/sample align + analyze | Done with synthetic fixture |
-| E Apply plan to Spotify playlist | Script stubs; needs keys |
-| F Personal API FIT download | Documented; needs James’s API key |
-| G Field plan→run→learn loop | Next after E/F |
-| H LiveTrack (optional, unofficial) | Later |
+| `SPOTIFY_CLIENT_ID` / `SPOTIFY_CLIENT_SECRET` | [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) — app redirect `http://127.0.0.1:8787/callback` |
+| `GARMIN_PERSONAL_API_KEY` | Garmin Connect Web → Profile → Personal API Key |
+| `GETSONGBPM_API_KEY` | [getsongbpm.com/api](https://getsongbpm.com/api) (free; requires a backlink on any public page/store listing) |
+| `RUN_BUDDY_DEFAULT_PLAYLIST` | Spotify URI/ID of your running playlist |
+
+```bash
+run-buddy setup          # validates keys + Spotify OAuth (browser once)
+run-buddy sync-library   # pulls playlist tracks + BPM cache into local SQLite
+```
+
+Manual BPM fix anytime:
+
+```bash
+run-buddy bpm spotify:track:YOUR_ID 168
+```
+
+## Tonight's run
+
+1. On your phone: start a Run activity in Garmin Connect and enable **LiveTrack**; copy the share link.
+2. Start Spotify on the phone (Premium) and leave it ready.
+3. From a laptop/desktop on the same account:
+
+```bash
+run-buddy start --goal zone2 --livetrack 'https://livetrack.garmin.com/session/.../token/...' --minutes 50
+```
+
+Or with defaults from `.env`:
+
+```bash
+run-buddy start --goal zone2
+```
+
+Other process / home assistant can poll:
+
+```bash
+run-buddy status --json
+run-buddy stop
+```
+
+4. After the watch syncs to Garmin Connect:
+
+```bash
+run-buddy analyze
+```
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `setup` | Check `.env`, Spotify login |
+| `sync-library [--playlist URI]` | Refresh BPM library from Spotify playlist |
+| `bpm <uri> <bpm>` | Manual override |
+| `plan --goal zone2\|pace --minutes N` | Build playlist only |
+| `start --goal zone2 [--livetrack URL] [--minutes N]` | Plan + background live session |
+| `status [--json]` | Active session (exit `0` active, `2` idle) |
+| `stop` | Stop session |
+| `analyze [--activity-id ID] [--from-session]` | Post-run metrics + next cadence suggestion |
+
+Goals: `zone2`, `pace:9:09`, or `--cadence 170`. Oscillation: `--mode oscillation`.
+
+## Notes / limits
+
+- Spotify **Premium** needed for reliable phone playback / player commands.
+- BPM comes from GetSongBPM (coverage varies) + local overrides — not Spotify audio-features.
+- LiveTrack polling is **unofficial** and can break; if it gaps, the pre-planned playlist keeps playing.
+- Local state lives in `.run-buddy/` (gitignored SQLite + tokens).

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "run-buddy"
+version = "0.1.0"
+description = "Plan cadence-matched Spotify run playlists and learn from Garmin post-run HR/cadence"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+authors = [{ name = "James Lang" }]
+dependencies = [
+  "requests>=2.32",
+  "python-dotenv>=1.0",
+  "fitdecode>=0.10",
+  "garmin-connect-personal-api-python>=1.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+run-buddy = "run_buddy.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
