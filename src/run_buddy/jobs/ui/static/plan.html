@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>run-buddy plan</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>run-buddy</h1>
+    <nav>
+      <a href="/">Live</a>
+      <a class="active" href="/plans">Plans</a>
+    </nav>
+  </header>
+  <main>
+    <section class="panel">
+      <h2 id="planTitle">Plan</h2>
+      <div class="meta" id="planMeta"></div>
+      <form class="inline" id="runForm">
+        <label>LiveTrack share URL
+          <input name="livetrack_url" placeholder="https://livetrack.garmin.com/session/.../token/..." />
+        </label>
+        <label>Minutes (optional)
+          <input name="minutes" type="number" min="1" max="600" step="1" placeholder="45" />
+        </label>
+        <div class="actions">
+          <button class="primary" type="submit">Run this plan</button>
+          <button class="danger" id="stopBtn" type="button">Stop session</button>
+        </div>
+        <p class="muted" id="runMsg"></p>
+      </form>
+    </section>
+    <section class="panel" style="margin-top:1rem">
+      <h2>Schedule</h2>
+      <div id="segments"></div>
+    </section>
+    <section class="panel" style="margin-top:1rem">
+      <h2>Past sessions / analysis</h2>
+      <div id="history" class="muted">—</div>
+    </section>
+  </main>
+  <script src="/static/plan.js"></script>
+</body>
+</html>

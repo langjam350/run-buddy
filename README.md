@@ -47,6 +47,19 @@ Or with defaults from `.env`:
 run-buddy start --goal zone2
 ```
 
+Optional local dashboard (LiveTrack / Spotify at a glance + saved plans):
+
+```bash
+run-buddy ui
+# open http://127.0.0.1:8765
+```
+
+Or start the session and serve the UI in one shot:
+
+```bash
+run-buddy start --goal zone2 --livetrack '…' --minutes 50 --ui
+```
+
 Other process / home assistant can poll:
 
 ```bash
@@ -68,7 +81,8 @@ run-buddy analyze
 | `sync-library [--playlist URI]` | Refresh BPM library from Spotify playlist |
 | `bpm <uri> <bpm>` | Manual override |
 | `plan --goal zone2\|pace --minutes N` | Build playlist only |
-| `start --goal zone2 [--livetrack URL] [--minutes N]` | Plan + background live session |
+| `start --goal zone2 [--livetrack URL] [--minutes N] [--ui]` | Plan + background live session (optional local UI) |
+| `ui [--host 127.0.0.1] [--port 8765]` | Local dashboard for plans + live HR/Spotify |
 | `status [--json]` | Active session (exit `0` active, `2` idle) |
 | `stop` | Stop session |
 | `analyze [--activity-id ID] [--from-session]` | Post-run metrics + next cadence suggestion |

@@ -3,15 +3,15 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
-import sys
 from typing import Any
 
 from run_buddy.jobs.analyze_run.run import run_analyze
 from run_buddy.jobs.live_session.run import run_live_session, session_status, stop_session
+from run_buddy.jobs.live_session.spawn_session import spawn_session
 from run_buddy.jobs.plan_run.run import run_plan
 from run_buddy.jobs.setup.run import run_setup
 from run_buddy.jobs.sync_library.run import run_sync_library
+from run_buddy.jobs.ui.run import run_ui
 from run_buddy.shared.config import load_settings
 from run_buddy.shared.db import Database
 
@@ -68,9 +68,20 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Run the poller in this process instead of backgrounding",
     )
+    start.add_argument(
+        "--ui",
+        action="store_true",
+        help="After starting the session, serve the local dashboard",
+    )
+    start.add_argument("--ui-host", default="127.0.0.1")
+    start.add_argument("--ui-port", type=int, default=8765)
 
     sub.add_parser("status", help="Show active session status")
     sub.add_parser("stop", help="Stop the active session")
+
+    ui = sub.add_parser("ui", help="Serve the local live / plans dashboard")
+    ui.add_argument("--host", default="127.0.0.1")
+    ui.add_argument("--port", type=int, default=8765)
 
     analyze = sub.add_parser("analyze", help="Analyze latest Garmin activity vs plan")
     analyze.add_argument("--activity-id", default=None)
@@ -136,50 +147,27 @@ def main(argv: list[str] | None = None) -> int:
                 _print(result, as_json)
                 return 0
 
-            status = session_status(settings)
-            if status.get("active"):
+            status = spawn_session(
+                settings,
+                goal=goal,
+                livetrack_url=livetrack,
+                minutes=args.minutes,
+                mode=args.mode,
+                cadence=args.cadence,
+                pace=args.pace,
+                plan_id=args.plan_id,
+                poll_seconds=args.poll_seconds,
+                adjust_seconds=args.adjust_seconds,
+            )
+            if status.get("already_running"):
                 _print(status, as_json)
                 return 3
-
-            cmd = [sys.executable, "-m", "run_buddy", "start", "--foreground", "--goal", goal]
-            if livetrack:
-                cmd.extend(["--livetrack", livetrack])
-            if args.minutes is not None:
-                cmd.extend(["--minutes", str(args.minutes)])
-            if args.mode:
-                cmd.extend(["--mode", args.mode])
-            if args.cadence is not None:
-                cmd.extend(["--cadence", str(args.cadence)])
-            if args.pace:
-                cmd.extend(["--pace", args.pace])
-            if args.plan_id is not None:
-                cmd.extend(["--plan-id", str(args.plan_id)])
-            if args.poll_seconds is not None:
-                cmd.extend(["--poll-seconds", str(args.poll_seconds)])
-            if args.adjust_seconds is not None:
-                cmd.extend(["--adjust-seconds", str(args.adjust_seconds)])
-            log_path = settings.data_dir / "session.log"
-            log_path.parent.mkdir(parents=True, exist_ok=True)
-            with log_path.open("a", encoding="utf-8") as log:
-                proc = subprocess.Popen(
-                    cmd,
-                    cwd=os.getcwd(),
-                    stdout=log,
-                    stderr=log,
-                    start_new_session=True,
-                )
-            for _ in range(50):
-                status = session_status(settings)
-                if status.get("active") or status.get("session_id"):
-                    break
-                import time
-
-                time.sleep(0.1)
-            status = session_status(settings)
-            status["spawned_pid"] = proc.pid
-            status["log_path"] = str(log_path)
             _print(status, as_json)
-            return 0 if status.get("session_id") else 1
+            if not status.get("session_id"):
+                return 1
+            if args.ui:
+                run_ui(settings, host=args.ui_host, port=args.ui_port)
+            return 0
 
         if args.command == "status":
             status = session_status(settings)
@@ -190,6 +178,10 @@ def main(argv: list[str] | None = None) -> int:
             result = stop_session(settings)
             _print(result, as_json)
             return 0 if result.get("stopped") else 2
+
+        if args.command == "ui":
+            run_ui(settings, host=args.host, port=args.port)
+            return 0
 
         if args.command == "analyze":
             _print(

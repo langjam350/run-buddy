@@ -218,6 +218,22 @@ class SpotifyClient:
                 return None
             raise
 
+    def playback_state(self) -> dict[str, Any] | None:
+        try:
+            return self._request("GET", "/me/player")
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code in {204, 404}:
+                return None
+            raise
+
+    def queue(self) -> dict[str, Any] | None:
+        try:
+            return self._request("GET", "/me/player/queue")
+        except requests.HTTPError as exc:
+            if exc.response is not None and exc.response.status_code in {204, 403, 404}:
+                return None
+            raise
+
     def start_playlist(self, playlist_uri: str) -> None:
         self._request(
             "PUT",

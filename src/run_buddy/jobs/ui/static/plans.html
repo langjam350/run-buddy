@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>run-buddy plans</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>run-buddy</h1>
+    <nav>
+      <a href="/">Live</a>
+      <a class="active" href="/plans">Plans</a>
+    </nav>
+  </header>
+  <main>
+    <section class="panel">
+      <h2>Saved plans</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>When</th>
+            <th>Goal / mode</th>
+            <th>Cadence</th>
+            <th>Duration</th>
+            <th>Tracks</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="plansBody"></tbody>
+      </table>
+      <p class="muted" id="plansEmpty" hidden>No plans yet. Run <code>run-buddy plan</code> or <code>run-buddy start</code>.</p>
+    </section>
+  </main>
+  <script src="/static/plans.js"></script>
+</body>
+</html>

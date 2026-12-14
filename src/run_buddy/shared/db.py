@@ -478,3 +478,67 @@ class Database:
             return conn.execute(
                 "SELECT * FROM analyses ORDER BY id DESC LIMIT 1"
             ).fetchone()
+
+    def list_plans(self, limit: int = 50) -> list[sqlite3.Row]:
+        with self.connect() as conn:
+            return list(
+                conn.execute(
+                    "SELECT * FROM plans ORDER BY id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            )
+
+    def list_sessions(self, limit: int = 20) -> list[sqlite3.Row]:
+        with self.connect() as conn:
+            return list(
+                conn.execute(
+                    "SELECT * FROM sessions ORDER BY id DESC LIMIT ?",
+                    (limit,),
+                ).fetchall()
+            )
+
+    def analysis_for_plan(self, plan_id: int) -> sqlite3.Row | None:
+        with self.connect() as conn:
+            return conn.execute(
+                """
+                SELECT * FROM analyses
+                WHERE plan_id = ?
+                ORDER BY id DESC LIMIT 1
+                """,
+                (plan_id,),
+            ).fetchone()
+
+    def analysis_for_session(self, session_id: int) -> sqlite3.Row | None:
+        with self.connect() as conn:
+            return conn.execute(
+                """
+                SELECT * FROM analyses
+                WHERE session_id = ?
+                ORDER BY id DESC LIMIT 1
+                """,
+                (session_id,),
+            ).fetchone()
+
+    def get_track(self, spotify_uri: str) -> sqlite3.Row | None:
+        with self.connect() as conn:
+            return conn.execute(
+                """
+                SELECT t.*, COALESCE(o.bpm, t.bpm) AS effective_bpm
+                FROM tracks t
+                LEFT JOIN bpm_overrides o ON o.spotify_uri = t.spotify_uri
+                WHERE t.spotify_uri = ?
+                """,
+                (spotify_uri,),
+            ).fetchone()
+
+    def latest_decision(self, session_id: int) -> sqlite3.Row | None:
+        with self.connect() as conn:
+            return conn.execute(
+                """
+                SELECT * FROM session_decisions
+                WHERE session_id = ?
+                ORDER BY id DESC LIMIT 1
+                """,
+                (session_id,),
+            ).fetchone()
+
