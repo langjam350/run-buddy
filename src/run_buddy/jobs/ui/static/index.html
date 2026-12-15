@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>run-buddy live</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header>
+    <h1>run-buddy</h1>
+    <nav>
+      <a class="active" href="/">Live</a>
+      <a href="/plans">Plans</a>
+    </nav>
+  </header>
+  <main>
+    <div class="health" id="health"></div>
+    <div class="actions">
+      <button class="danger" id="stopBtn" type="button">Stop session</button>
+      <span class="muted" id="refreshNote">polling…</span>
+    </div>
+    <div class="grid" style="margin-top:1rem">
+      <section class="panel" id="heartPanel">
+        <h2>Heart rate</h2>
+        <div class="hr-value" id="hrValue">—</div>
+        <div class="meta" id="hrMeta"></div>
+        <svg class="spark" id="spark" viewBox="0 0 300 72" preserveAspectRatio="none"></svg>
+      </section>
+      <section class="panel" id="spotifyPanel">
+        <h2>Spotify</h2>
+        <div class="track-title" id="trackTitle">—</div>
+        <div class="meta" id="trackMeta"></div>
+        <div class="meta" id="adjustMeta"></div>
+        <ul class="queue" id="queue"></ul>
+      </section>
+    </div>
+  </main>
+  <script src="/static/dashboard.js"></script>
+</body>
+</html>
