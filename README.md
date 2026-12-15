@@ -95,3 +95,7 @@ Goals: `zone2`, `pace:9:09`, or `--cadence 170`. Oscillation: `--mode oscillatio
 - BPM comes from GetSongBPM (coverage varies) + local overrides — not Spotify audio-features.
 - LiveTrack polling is **unofficial** and can break; if it gaps, the pre-planned playlist keeps playing.
 - Local state lives in `.run-buddy/` (gitignored SQLite + tokens).
+
+## Credits
+
+BPM data provided by [GetSongBPM](https://getsongbpm.com).
