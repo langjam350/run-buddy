@@ -7,7 +7,7 @@ from run_buddy.shared.spotify import SpotifyClient
 
 
 def run_setup(settings: Settings, *, force_login: bool = False) -> dict:
-    missing = check_keys(settings, require_tempo=True)
+    missing = check_keys(settings, require_tempo=False)
     if missing:
         raise SystemExit(f"Missing required .env keys: {', '.join(missing)}")
     client = SpotifyClient(settings)

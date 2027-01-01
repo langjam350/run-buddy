@@ -20,6 +20,7 @@ def tmp_settings(tmp_path: Path) -> Settings:
         spotify_scopes="playlist-modify-private",
         garmin_personal_api_key="garmin-key",
         getsongbpm_api_key="bpm-key",
+        anthropic_api_key="anthropic-key",
         default_playlist="spotify:playlist:test",
         default_goal="zone2",
         default_cadence=170,

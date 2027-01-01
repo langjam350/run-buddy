@@ -12,6 +12,7 @@ def test_check_keys_detects_placeholders(tmp_settings: Settings) -> None:
         spotify_scopes=tmp_settings.spotify_scopes,
         garmin_personal_api_key="your_garmin_personal_api_key",
         getsongbpm_api_key="your_getsongbpm_api_key",
+        anthropic_api_key=tmp_settings.anthropic_api_key,
         default_playlist="",
         default_goal="zone2",
         default_cadence=170,

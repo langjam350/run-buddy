@@ -37,6 +37,7 @@ class Settings:
     spotify_scopes: str
     garmin_personal_api_key: str
     getsongbpm_api_key: str
+    anthropic_api_key: str
     default_playlist: str
     default_goal: str
     default_cadence: int
@@ -70,6 +71,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         spotify_scopes=os.getenv("SPOTIFY_SCOPES", DEFAULT_SCOPES).strip(),
         garmin_personal_api_key=os.getenv("GARMIN_PERSONAL_API_KEY", "").strip(),
         getsongbpm_api_key=os.getenv("GETSONGBPM_API_KEY", "").strip(),
+        anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
         default_playlist=os.getenv("RUN_BUDDY_DEFAULT_PLAYLIST", "").strip(),
         default_goal=os.getenv("RUN_BUDDY_DEFAULT_GOAL", "zone2").strip(),
         default_cadence=int(os.getenv("RUN_BUDDY_DEFAULT_CADENCE", str(DEFAULT_CADENCE))),
@@ -82,7 +84,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
     )
 
 
-def missing_keys(settings: Settings, *, require_tempo: bool = True) -> list[str]:
+def missing_keys(settings: Settings, *, require_tempo: bool = False) -> list[str]:
     checks = {
         "SPOTIFY_CLIENT_ID": settings.spotify_client_id,
         "SPOTIFY_CLIENT_SECRET": settings.spotify_client_secret,
